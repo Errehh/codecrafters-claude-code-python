@@ -49,11 +49,14 @@ def main():
 
     # TODO: Uncomment the following line to pass the first stage
     if chat.choices[0].message.tool_calls:
-        if chat.choices[0].message.tool_calls[0].function == "Read":
+        if chat.choices[0].message.tool_calls[0].function.name == "Read":
             arg_js = chat.choices[0].message.tool_calls[0].function.arguments
             arg = json.loads(arg_js)
-            print(arg)
-    print(chat.choices[0].message.content)
+            with open(arg('file_path'), "r") as f:
+                content = f.read()
+            print(content)
+    else:
+        print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
