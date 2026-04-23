@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
@@ -47,6 +48,11 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
+    if chat.choices[0].message.tool_calls:
+        if chat.choices[0].message.tool_calls.function == "Read":
+            arg_js = chat.choices[0].message.tool_calls.function.arguments
+            arg = json.loads(arg_js)
+            print(arg)
     print(chat.choices[0].message.content)
 
 
