@@ -52,7 +52,7 @@ def main():
         if chat.choices[0].message.tool_calls[0].function.name == "Read":
             arg_js = chat.choices[0].message.tool_calls[0].function.arguments
             arg = json.loads(arg_js)
-            with open(arg('file_path'), "r") as f:
+            with open(arg['file_path'], "r") as f:
                 content = f.read()
             print(content)
     else:
