@@ -144,11 +144,12 @@ def main():
                     arg_js = tool.function.arguments
                     arg = json.loads(arg_js)
                     res = subprocess.run(arg["command"], capture_output=True, text=True, shell=True)
+                    result = res.stderr if res.stderr else res.stdout
                     messages.append(
                         {
                             "role": "tool",
                             "tool_call_id": tool.id,
-                            "tool _message": res.stdout
+                            "content": result
                         }
                     )
                     
