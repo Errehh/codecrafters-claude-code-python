@@ -24,7 +24,7 @@ def main():
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
-            messages=[{"role": "user", "content": args.p}],
+            messages=messages,
             tools=[{
                     "type": "function",
                     "function": {
@@ -75,7 +75,7 @@ def main():
         if msg.tool_calls:
             for tool in msg.tool_calls:
                 if tool.function.name == "Read":
-                    arg_js = msg.tool_calls[0].function.arguments
+                    arg_js = tool.function.arguments
                     arg = json.loads(arg_js)
                     with open(arg['file_path'], "r") as f:
                         content = f.read()
