@@ -115,6 +115,13 @@ def main():
                     with open(arg['file_path'], "w") as f:
                         f.write(arg["content"])
                     print("Created the file")
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tool.id,
+                            "content": f"Wrote {len(arg['content'])} bytes to {arg['file_path']}",
+                        }
+                    )
         else:
             print(msg.content)
             break
