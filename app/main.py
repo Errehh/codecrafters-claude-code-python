@@ -149,7 +149,7 @@ def main():
                         {
                             "role": "tool",
                             "tool_call_id": tool.id,
-                            "tool _message": res.stdout
+                            "tool _message": res.stderr
                         }
                     )
                     
