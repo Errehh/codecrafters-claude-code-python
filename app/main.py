@@ -19,46 +19,77 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=[{
-                "type": "function",
-                "function": {
-                    "name": "Read",
-                    "description": "Read and return the contents of a file",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "file_path": {
-                            "type": "string",
-                            "description": "The path to the file to read"
-                            }
-                        },
-                    "required": ["file_path"]
-                    }
-                }
-                }],
-    )
-
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
-
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
-
-    msg = chat.choices[0].message
-    message = [{"role": msg.role, "content": msg.content}]
+    messages = [{"role": "user", "content": args.p}]
     
-    if msg.tool_calls:
-        if msg.tool_calls[0].function.name == "Read":
-            arg_js = msg.tool_calls[0].function.arguments
-            arg = json.loads(arg_js)
-            with open(arg['file_path'], "r") as f:
-                content = f.read()
-            print(content)
-    else:
-        print(msg.content)
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=[{"role": "user", "content": args.p}],
+            tools=[{
+                    "type": "function",
+                    "function": {
+                        "name": "Read",
+                        "description": "Read and return the contents of a file",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "file_path": {
+                                "type": "string",
+                                "description": "The path to the file to read"
+                                }
+                            },
+                        "required": ["file_path"]
+                        }
+                    }
+                    }],
+        )
+        
+        if not chat.choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
+
+        # You can use print statements as follows for debugging, they'll be visible when running tests.
+        print("Logs from your program will appear here!", file=sys.stderr)
+        
+        msg = chat.choices[0].message
+        
+        response = {"role": msg.role}
+        if msg.content:
+            response["content"] = msg.content
+        if msg.tool_calls:
+            response["tool_calls"] = []
+            
+            for tool in msg.tool_calls:
+                response["tool_calls"].append(
+                    {
+                        "id": tool.id,
+                        "type": tool.type,
+                        "function": {
+                            "name": tool.function.name,
+                            "arguments": tool.function.arguments
+                        }
+                    }
+                )
+                
+        messages.append(response)
+        
+        if msg.tool_calls:
+            for tool in msg.tool_calls:
+                if tool.function.name == "Read":
+                    arg_js = msg.tool_calls[0].function.arguments
+                    arg = json.loads(arg_js)
+                    with open(arg['file_path'], "r") as f:
+                        content = f.read()
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tool.id,
+                            "content": content
+                        }
+                    )
+        else:
+            print(msg.content)
+            break
+            
 
 
 if __name__ == "__main__":
