@@ -143,6 +143,7 @@ def main():
                 elif tool.function.name == "Bash":
                     arg_js = tool.function.arguments
                     arg = json.loads(arg_js)
+                    print(arg["command"])
                     res = subprocess.run(arg["command"], capture_output=True, text=True)
                     messages.append(
                         {
